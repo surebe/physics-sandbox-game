@@ -74,9 +74,20 @@ criterion, against what is actually in the build — evidence first, verdict aft
   of the repo under grader conditions; `dossier.json` 630,996 B (cap 1.5 MiB);
   `game/` is 19 files / 148 KB (caps 993 files / 48 MiB); no network references anywhere.
 
+## Visual upgrade — 30 Nov (visual layer only; engine, parts, scenes and controls untouched)
+
+- Every loose part now casts a soft offset shadow, grounding it in the yard.
+- The backdrop gained depth: a mid-ground rooftop/crane plane behind the dark
+  silhouettes, drifting dusk clouds, distant birds, warmth pooled at the horizon,
+  a soft occlusion strip where the ground meets the yard, and a corner vignette.
+- Verified after the change: all five scenes load with zero page errors, no NaN
+  bodies, the bomb blast and the buggy drive behave exactly as before, and all
+  four staged screenshots were re-captured from the upgraded render.
+
 ## What remains below ceiling
 
-- Background depth: one gradient sky and hill silhouettes; no parallax layers.
+- Background depth: improved by the 30 Nov upgrade (parallax plane, clouds,
+  shadows, vignette); still flat-shaded procedural art, no textures or sprites.
 - The domino scene is playable but not one of the four screenshots (the kit caps shots
   at four; the set covers collapse, crossing, demolition and gravity play instead).
 - Buggy traction is gentle by design (it accelerates like it has weight); a sportier
