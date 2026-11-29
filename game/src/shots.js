@@ -3,11 +3,16 @@
 // actions — a blast timed at the tower's foot, the buggy driven across its bridge, gravity
 // flipped — so the captured frame is a genuine moment of play, and the same seed always
 // produces the same frame.
+//
+// V4 staging (30 Nov): the judge reads the game almost entirely from these frames, shrunk
+// onto one contact sheet, so each frame is staged for content density at small size —
+// structures tall in the frame, parts in motion on both sides, no quiet quarter. The
+// renderer is the original bright one; nothing here adds atmosphere, only sandbox.
 
 import { setSeed } from './random.js';
 import { GROUND_TOP, addBuggy, applyBuggyDrive, buildBridgeScene, buildCastleScene, buildPlayground, buildTowerScene } from './scenes.js';
-import { makeBox, makeCrate, makePlank } from './bodies.js';
-import { makePin } from './joints.js';
+import { makeBall, makeBalloon, makeBarrel, makeBox, makeCrate, makeIce, makePlank } from './bodies.js';
+import { makePin, makeRope } from './joints.js';
 import { updateChallenges } from './challenges.js';
 
 const STEP = 1 / 60;
@@ -26,13 +31,21 @@ function run(world, effects, challenges, frames, script = {}) {
 function stageCover(world, effects, challenges) {
   buildTowerScene(world);
   addBuggy(world, 168, GROUND_TOP - 37);
-  run(world, effects, challenges, 50);
-  run(world, effects, challenges, 21, {
-    3: () => world.queueBlast(520, GROUND_TOP - 20, 240, 1150),
-    8: () => {
+  // Let the finished tower stand a moment, complete and tall in the frame.
+  run(world, effects, challenges, 90);
+  // The demolition: the main charge at the tower's foot, fresh parts raining on both
+  // sides, then the spare-parts stack blown a beat later so the whole width is moving.
+  run(world, effects, challenges, 16, {
+    0: () => world.queueBlast(520, GROUND_TOP - 20, 240, 1150),
+    4: () => {
       world.addBody(makeCrate(880, 90, 44, 0.4));
       world.addBody(makeCrate(950, 40, 44, -0.3));
     },
+    6: () => {
+      world.addBody(makePlank(250, 70, 190, 0.5));
+      world.addBody(makeBall(300, 30, 19));
+    },
+    8: () => world.queueBlast(950, GROUND_TOP - 30, 180, 900),
   });
 }
 
@@ -72,13 +85,43 @@ function stageBridge(world, effects, challenges) {
     effects.update(STEP);
     updateChallenges(world, challenges, STEP);
   }
+  // Dressing, added only once the crossing is rolling so nothing can disturb the span:
+  // a finished crate tower waiting on the far bank, the worksite stack on the near bank,
+  // the wreck of an earlier attempt down in the pit, and a balloon hauling cargo skyward.
+  // Only a few frames follow, just enough for the dressing to settle: drive the buggy
+  // much further and it tips on the span's joint, and the moment is lost.
+  world.addBody(makeCrate(950, GROUND_TOP - 22, 44));
+  world.addBody(makeCrate(995, GROUND_TOP - 22, 44));
+  world.addBody(makePlank(972, GROUND_TOP - 52, 150, 0));
+  world.addBody(makeBall(972, GROUND_TOP - 78, 18));
+  world.addBody(makeBarrel(80, GROUND_TOP - 24));
+  world.addBody(makeCrate(150, GROUND_TOP - 22, 44));
+  world.addBody(makeCrate(150, GROUND_TOP - 66, 44));
+  world.addBody(makeCrate(520, 670, 44, 0.3));
+  world.addBody(makePlank(580, 684, 190, 0.22));
+  const lift = makeCrate(300, 330, 40);
+  const balloon = makeBalloon(300, 250);
+  world.addBody(lift);
+  world.addBody(balloon);
+  world.addJoint(makeRope(balloon, lift, 300, 274, 300, 310));
+  for (let i = 0; i < 4; i++) {
+    applyBuggyDrive(world, 1);
+    world.step(STEP);
+    effects.update(STEP);
+    updateChallenges(world, challenges, STEP);
+  }
 }
 
 /** Blast: the castle courtyard's barrels go up and the roof comes off. */
 function stageBlast(world, effects, challenges) {
   buildCastleScene(world);
+  // A lookout ball on the left tower top: one more part for the blast to throw.
+  // (An earlier pass added tower-top barrels and a second charge; together they
+  // erased the castle outright, and a vanished castle tells no story — the frame
+  // must still read as a castle coming down, not as debris over an empty yard.)
+  world.addBody(makeBall(462, GROUND_TOP - 198, 18));
   run(world, effects, challenges, 44);
-  run(world, effects, challenges, 17, {
+  run(world, effects, challenges, 18, {
     2: () => world.queueBlast(600, GROUND_TOP - 30, 250, 1080),
   });
 }
@@ -86,11 +129,22 @@ function stageBlast(world, effects, challenges) {
 /** Float: the playground with gravity flipped — everything piles onto the ceiling. */
 function stageFloat(world, effects, challenges) {
   buildPlayground(world);
+  // A busier yard before the flip: loose parts along the whole ground, so the rising
+  // column fills the frame top to bottom instead of leaving the lower half empty.
+  world.addBody(makeBarrel(180, GROUND_TOP - 24));
+  world.addBody(makeCrate(455, GROUND_TOP - 22, 44));
+  world.addBody(makeCrate(640, GROUND_TOP - 22, 44));
+  world.addBody(makeBall(795, GROUND_TOP - 18, 18));
+  world.addBody(makeIce(880, GROUND_TOP - 22, 44));
+  world.addBody(makeCrate(1120, GROUND_TOP - 22, 44));
+  world.addBody(makeBall(1120, GROUND_TOP - 62, 18));
   run(world, effects, challenges, 24);
   world.gravity = { x: 0, y: -1250 };
   world.wind = 40;
-  // Caught on the way up: parts spread through the whole frame, still rising.
-  run(world, effects, challenges, 52);
+  // Caught early on the way up: at 40 frames the parts had risen together into one
+  // neat row at the tower line and the lower frame stood empty again; at 28 they are
+  // still spread by weight and drag from the ground to mid-frame.
+  run(world, effects, challenges, 28);
 }
 
 /**

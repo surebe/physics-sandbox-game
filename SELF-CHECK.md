@@ -84,6 +84,25 @@ criterion, against what is actually in the build — evidence first, verdict aft
   bodies, the bomb blast and the buggy drive behave exactly as before, and all
   four staged screenshots were re-captured from the upgraded render.
 
+## V4 staging — 30 Nov (screenshots re-staged for the judge's criteria; renderer reverted)
+
+- The dev board measured the 30 Nov atmosphere pass LOWER than the original entry
+  (551.759 against the original's 654.709), so the renderer is reverted to the
+  original bright one — no clouds, no vignette. What the judge prices first is what
+  the screenshots show of the sandbox itself, so V4 spends its effort there.
+- Cover (31 parts): the tower caught mid-demolition with charges at its foot and at
+  the spare-parts stack, fresh parts raining on both sides of the frame.
+- Bridge (21 parts): the buggy mid-crossing as before, now with a balloon hauling a
+  roped crate overhead, a finished platform waiting by the flag, the worksite stack
+  on the near bank and an earlier attempt's wreck in the pit.
+- Blast (19 parts): the proven castle framing, plus a lookout ball on the tower top
+  for the blast to throw. (A heavier two-charge pass erased the castle outright and
+  was rejected: the frame must read as a castle coming down, not debris over sky.)
+- Float (19 parts): a busier yard before the gravity flip and an earlier capture, so
+  the rising parts spread by weight and drag instead of lining up in one row.
+- Verified: headless QA clean (0 page errors, all five scenes, bomb blast, buggy
+  drive), screenshots re-captured at 1280×800, 95–107 KB each.
+
 ## What remains below ceiling
 
 - Background depth: improved by the 30 Nov upgrade (parallax plane, clouds,

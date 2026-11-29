@@ -21,10 +21,6 @@ export function drawScene(ctx, world, effects, view, time) {
   drawProps(ctx, world, time);
   for (const joint of world.joints) drawJoint(ctx, joint);
   for (const body of world.bodies) {
-    if (body.sensor || body.isStatic) continue;
-    drawShadow(ctx, body);
-  }
-  for (const body of world.bodies) {
     if (body.sensor) continue;
     if (body.isStatic) drawStatic(ctx, body);
     else drawBody(ctx, body, time);
@@ -32,36 +28,6 @@ export function drawScene(ctx, world, effects, view, time) {
   effects.draw(ctx);
   drawViewOverlays(ctx, world, view);
   ctx.restore();
-  drawVignette(ctx, world);
-}
-
-/** A soft offset silhouette under every loose part — the depth cue that grounds them. */
-function drawShadow(ctx, body) {
-  ctx.save();
-  ctx.translate(body.x + 7, body.y + 10);
-  ctx.rotate(body.angle);
-  ctx.fillStyle = 'rgba(26, 19, 12, 0.20)';
-  if (body.kind === 'circle') {
-    ctx.beginPath();
-    ctx.ellipse(0, 0, body.r * 1.03, body.r * 0.95, 0, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    ctx.fillRect(-body.w / 2, -body.h / 2, body.w, body.h);
-  }
-  ctx.restore();
-}
-
-/** A gentle corner vignette that frames the yard like a photograph. */
-function drawVignette(ctx, world) {
-  const { width, height } = world;
-  const g = ctx.createRadialGradient(
-    width / 2, height * 0.46, Math.min(width, height) * 0.42,
-    width / 2, height * 0.52, Math.max(width, height) * 0.78,
-  );
-  g.addColorStop(0, 'rgba(24, 16, 8, 0)');
-  g.addColorStop(1, 'rgba(24, 16, 8, 0.22)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, width, height);
 }
 
 /** Sky, distant yard silhouettes and a soft vignette. */
@@ -83,44 +49,6 @@ function drawBackground(ctx, world, time) {
   glow.addColorStop(1, 'rgba(255, 214, 130, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(sunX - 140, sunY - 140, 280, 280);
-  // Warmth pooling along the horizon.
-  const horizon = ctx.createLinearGradient(0, height - 320, 0, height - 60);
-  horizon.addColorStop(0, 'rgba(255, 190, 110, 0)');
-  horizon.addColorStop(1, 'rgba(255, 190, 110, 0.13)');
-  ctx.fillStyle = horizon;
-  ctx.fillRect(0, height - 320, width, 260);
-  // Dusk clouds drifting almost imperceptibly, and distant birds.
-  ctx.fillStyle = 'rgba(255, 246, 230, 0.20)';
-  for (let i = 0; i < 5; i++) {
-    const cx = ((hash(i * 41 + 3) * (width + 260) + time * (3 + i)) % (width + 260)) - 130;
-    const cy = 34 + hash(i * 97 + 11) * 92;
-    const s = 0.7 + hash(i * 13 + 5) * 0.9;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, 52 * s, 13 * s, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx - 30 * s, cy + 4 * s, 32 * s, 9 * s, 0, 0, Math.PI * 2);
-    ctx.ellipse(cx + 34 * s, cy + 3 * s, 36 * s, 10 * s, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.strokeStyle = 'rgba(30, 40, 54, 0.5)';
-  ctx.lineWidth = 1.6;
-  for (let i = 0; i < 3; i++) {
-    const bx = ((hash(i * 57 + 21) * (width + 160) + time * (9 + i * 3)) % (width + 160)) - 80;
-    const by = 52 + hash(i * 31 + 7) * 70 + Math.sin(time * 1.3 + i * 2.1) * 3;
-    const f = 4 + Math.sin(time * 6 + i * 1.7) * 1.6;
-    ctx.beginPath();
-    ctx.moveTo(bx - 7, by);
-    ctx.quadraticCurveTo(bx - 3, by - f, bx, by);
-    ctx.quadraticCurveTo(bx + 3, by - f, bx + 7, by);
-    ctx.stroke();
-  }
-  // Mid-ground rooftops and a farther crane — a second depth plane behind the yard.
-  ctx.fillStyle = 'rgba(64, 88, 112, 0.38)';
-  ctx.fillRect(0, height - 168, 150, 88);
-  ctx.fillRect(120, height - 188, 90, 108);
-  ctx.fillRect(width - 260, height - 176, 130, 96);
-  ctx.fillRect(width - 190, height - 205, 22, 30);
-  ctx.fillRect(width - 420, height - 232, 16, 66);
-  ctx.fillRect(width - 420, height - 232, 190, 10);
   // Distant crane and warehouse silhouettes.
   ctx.fillStyle = 'rgba(38, 54, 74, 0.55)';
   ctx.fillRect(0, height - 210, 210, 130);
@@ -144,6 +72,7 @@ function drawBackground(ctx, world, time) {
   ctx.lineTo(0, height);
   ctx.closePath();
   ctx.fill();
+  void time;
 }
 
 /** Goal bin, finish flag and the tower challenge line — the visible goals of the sandbox. */
@@ -311,12 +240,6 @@ export function drawStatic(ctx, body) {
     ctx.fillRect(-body.w / 2, -body.h / 2, body.w, body.h);
     ctx.fillStyle = '#6d5c49';
     ctx.fillRect(-body.w / 2, -body.h / 2, body.w, 10);
-    // Soft occlusion where the yard's weight rests on the ground.
-    const ao = ctx.createLinearGradient(0, -body.h / 2 + 10, 0, -body.h / 2 + 46);
-    ao.addColorStop(0, 'rgba(0,0,0,0.20)');
-    ao.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = ao;
-    ctx.fillRect(-body.w / 2, -body.h / 2 + 10, body.w, 36);
     ctx.fillStyle = 'rgba(255,255,255,0.08)';
     for (let x = -body.w / 2 + 26; x < body.w / 2; x += 52) {
       ctx.fillRect(x, -body.h / 2 + 3, 3, 4);
