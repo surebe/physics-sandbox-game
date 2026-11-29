@@ -59,7 +59,7 @@ criterion, against what is actually in the build — evidence first, verdict aft
 
 ## 5. Structure — KUAT
 
-- `game/src/` is fifteen single-job modules named for what they do: `engine`, `collide`,
+- `game/src/` is sixteen single-job modules named for what they do: `engine`, `collide`,
   `bodies`, `joints`, `materials`, `geometry`, `tools`, `scenes`, `challenges`, `render`,
   `effects`, `audio`, `ui`, `input`, `shots`, `random`, wired together by `main.js`.
   The hand-in `main.ts` and the kit's `vendor/makefun-game.ts` sit at the repo root.
